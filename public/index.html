@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataC Admin Panel</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f9; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        h2 { color: #0f5132; text-align: center; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #198754; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #146c43; }
+        #message { margin-top: 15px; text-align: center; font-weight: bold; color: green; }
+        .preview { width: 100%; height: 150px; object-fit: cover; border-radius: 5px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Add New Ad</h2>
+    
+    <label>Image URL</label>
+    <input type="text" id="imageUrl" placeholder="https://example.com/image.jpg" oninput="previewImage()">
+    <img id="imgPreview" class="preview" />
+
+    <label>Target URL (Affiliate Link)</label>
+    <input type="text" id="targetUrl" placeholder="https://amazon.com/your-affiliate-link">
+
+    <label>Title (Optional)</label>
+    <input type="text" id="title" placeholder="Sponsored">
+
+    <button onclick="addAd()">Publish Ad to App</button>
+    
+    <div id="message"></div>
+</div>
+
+<script>
+    function previewImage() {
+        const url = document.getElementById('imageUrl').value;
+        const img = document.getElementById('imgPreview');
+        if(url) {
+            img.src = url;
+            img.style.display = 'block';
+        } else {
+            img.style.display = 'none';
+        }
+    }
+
+    async function addAd() {
+        const imageUrl = document.getElementById('imageUrl').value;
+        const targetUrl = document.getElementById('targetUrl').value;
+        const title = document.getElementById('title').value || 'Sponsored';
+
+        if(!imageUrl || !targetUrl) {
+            alert("Please fill in both Image URL and Target URL");
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/ads', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ imageUrl, targetUrl, title, priority: 1 })
+            });
+
+            const data = await response.json();
+            
+            if(data.success) {
+                document.getElementById('message').innerText = "✅ Ad successfully pushed to the app!";
+                document.getElementById('imageUrl').value = '';
+                document.getElementById('targetUrl').value = '';
+                document.getElementById('title').value = '';
+                document.getElementById('imgPreview').style.display = 'none';
+            } else {
+                document.getElementById('message').innerText = "❌ Error adding ad.";
+                document.getElementById('message').style.color = 'red';
+            }
+        } catch (error) {
+            alert("Error connecting to backend: " + error.message);
+        }
+    }
+</script>
+
+</body>
+</html>
